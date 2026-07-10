@@ -1,0 +1,14 @@
+name = "erdos274"
+defaultTargets = ["Erdos274"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.27.0"
+
+[[lean_lib]]
+name = "Erdos274"
