@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        run: lake build
+
+      - name: Check axioms (no sorry)
+        run: |
+          printf 'import Erdos274.Main\n#print axioms Erdos274.erdos_274.variants.abelian\n' > AxiomCheck.lean
+          lake env lean AxiomCheck.lean | tee axioms.txt
+          grep -q "depends on axioms" axioms.txt
+          if grep -qE "sorryAx|ofReduceBool|ofReduceNat" axioms.txt; then
+            echo "Forbidden axiom found" && exit 1
+          fi

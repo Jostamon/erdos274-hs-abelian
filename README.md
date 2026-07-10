@@ -1,5 +1,7 @@
 # Erdős Problem 274 — the finite abelian case, in Lean 4
 
+[![CI](https://github.com/Jostamon/erdos274-hs-abelian/actions/workflows/ci.yml/badge.svg)](https://github.com/Jostamon/erdos274-hs-abelian/actions/workflows/ci.yml)
+
 A formal proof of the [Herzog–Schönheim conjecture](https://en.wikipedia.org/wiki/Herzog%E2%80%93Sch%C3%B6nheim_conjecture)
 for **finite abelian groups** ([Erdős Problem 274](https://www.erdosproblems.com/274)):
 if a finite abelian group is partitioned into more than one coset of subgroups,
