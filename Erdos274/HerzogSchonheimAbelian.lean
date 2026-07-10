@@ -65,56 +65,6 @@ private lemma mul_mem_smul_coset {g y h : G} {H : Subgroup G}
   rw [mem_leftCoset_iff] at hy ⊢
   simpa [mul_assoc] using H.mul_mem hy hh
 
-omit [Finite G] in
-/-- Descend an exact covering along the quotient by a subgroup contained in
-every part. -/
-private def quotientCovering {ι : Type*} [Fintype ι]
-    (C : Group.ExactCovering G ι) (P : Subgroup G) (hfull : ∀ j, P ≤ C.parts j) :
-    Group.ExactCovering (G ⧸ P) ι where
-  parts j := (C.parts j).map (QuotientGroup.mk' P)
-  reps j := QuotientGroup.mk (C.reps j)
-  nonempty j := ⟨1, ((C.parts j).map (QuotientGroup.mk' P)).one_mem⟩
-  disjoint := by
-    have habs : ∀ (j : ι) (y x : G),
-        y ∈ C.reps j • ((C.parts j : Subgroup G) : Set G) →
-        (QuotientGroup.mk x : G ⧸ P) = QuotientGroup.mk y →
-        x ∈ C.reps j • ((C.parts j : Subgroup G) : Set G) := by
-      intro j y x hy hxy
-      have h1 : y⁻¹ * x ∈ P := (QuotientGroup.eq).mp hxy.symm
-      have := mul_mem_smul_coset hy (hfull j h1)
-      simpa using this
-    rintro i - j - hij
-    refine Set.disjoint_left.mpr fun {c} hci hcj ↦ ?_
-    have hci' : c ∈ (QuotientGroup.mk' P) '' (C.reps i •
-        ((C.parts i : Subgroup G) : Set G)) := by
-      rw [image_smul_coset]
-      exact hci
-    have hcj' : c ∈ (QuotientGroup.mk' P) '' (C.reps j •
-        ((C.parts j : Subgroup G) : Set G)) := by
-      rw [image_smul_coset]
-      exact hcj
-    obtain ⟨x, hx, hcx⟩ := hci'
-    obtain ⟨y, hy, hcy⟩ := hcj'
-    have hx' : x ∈ C.reps j • ((C.parts j : Subgroup G) : Set G) :=
-      habs j y x hy (by rw [show (QuotientGroup.mk x : G ⧸ P) =
-        (QuotientGroup.mk' P) x from rfl, hcx, ← hcy]; rfl)
-    exact Set.disjoint_left.mp
-      (C.disjoint (Set.mem_univ i) (Set.mem_univ j) hij) hx hx'
-  covers := by
-    rw [Set.eq_univ_iff_forall]
-    intro c
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective c
-    have hx : x ∈ ⋃ j, C.reps j • ((C.parts j : Subgroup G) : Set G) :=
-      C.covers ▸ Set.mem_univ x
-    obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hx
-    refine Set.mem_iUnion.mpr ⟨j, ?_⟩
-    show QuotientGroup.mk x ∈ (QuotientGroup.mk (C.reps j) : G ⧸ P) •
-      (((C.parts j).map (QuotientGroup.mk' P) : Subgroup (G ⧸ P)) :
-        Set (G ⧸ P))
-    rw [show (QuotientGroup.mk (C.reps j) : G ⧸ P) =
-        (QuotientGroup.mk' P) (C.reps j) from rfl, ← image_smul_coset]
-    exact ⟨x, hj, rfl⟩
-
 end Helpers
 
 /-- **Herzog–Schönheim for finite abelian groups**, auxiliary induction form,
@@ -227,7 +177,7 @@ private theorem hs_comm_aux :
         exact absurd (h𝒯 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ j, h⟩)
           (Finset.notMem_empty j)
       obtain ⟨i, j, hij, hcards⟩ := ih t ht_lt (G ⧸ P) hcardGP ι hι
-        (quotientCovering C P hfull)
+        (Group.ExactCovering.quotient C P hfull)
       refine absurd (hinj ?_) hij
       change Nat.card (C.parts i) = Nat.card (C.parts j)
       calc Nat.card (C.parts i) = 𝔞 i * m i := (hsplitj i).symm
