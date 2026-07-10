@@ -15,7 +15,9 @@ limitations under the License.
 -/
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Group.Pointwise.Set.Card
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import Mathlib.Order.BourbakiWitt
 
 @[expose] public section
 
