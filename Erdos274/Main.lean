@@ -53,4 +53,6 @@ theorem erdos_274.variants.abelian {G : Type*} [Fintype G] [CommGroup G]
   rw [Cardinal.mk_fintype, Cardinal.mk_fintype]
   simpa [Nat.card_eq_fintype_card] using hcard
 
+attribute [nolint unusedArguments] erdos_274.variants.abelian
+
 end Erdos274

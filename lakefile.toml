@@ -1,9 +1,11 @@
 name = "erdos274"
 defaultTargets = ["Erdos274"]
+lintDriver = "batteries/runLinter"
 
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
 
 [[require]]
 name = "mathlib"

@@ -342,11 +342,12 @@ lemma ncard_image_mk_smul_coset (K : Subgroup G) (x : G) (L : Subgroup G) :
 /-- A set saturated for the quotient by `P` (closed under the `P`-fibers of
 its elements) has cardinality `|P|` times the cardinality of its image. -/
 lemma ncard_eq_card_mul_ncard_image {P : Subgroup G} {S : Set G}
-    [Fintype (G ⧸ P)]
+    [Finite (G ⧸ P)]
     (hsat : ∀ x ∈ S, ∀ y : G,
       (QuotientGroup.mk y : G ⧸ P) = QuotientGroup.mk x → y ∈ S) :
     S.ncard = Nat.card P * (QuotientGroup.mk '' S : Set (G ⧸ P)).ncard := by
   classical
+  haveI : Fintype (G ⧸ P) := Fintype.ofFinite _
   rw [ncard_eq_sum_fiber_ncard S P]
   have hterm : ∀ c : G ⧸ P, (S ∩ QuotientGroup.mk ⁻¹' {c}).ncard =
       if c ∈ QuotientGroup.mk '' S then Nat.card P else 0 := by
