@@ -60,15 +60,12 @@ structure LargestPrimeSplit (n : ℕ) where
   /-- The complementary `p`-free part of `n`. -/
   t : ℕ
   hp : p.Prime
-  hp_dvd : p ∣ n
   hpmax : ∀ q ∈ n.primeFactors, q ≤ p
-  hl : l = n.factorization p
   hs : s = p ^ l
   ht : t = ordCompl[p] n
   hst : s * t = n
   hco : s.Coprime t
   hs1 : 1 < s
-  ht_pos : 0 < t
   ht_lt : t < n
 
 /-- Split `n ≥ 2` into its largest-prime primary part and complementary
@@ -104,15 +101,12 @@ def exists_largestPrimeSplit {n : ℕ} (hn2 : 2 ≤ n) : LargestPrimeSplit n := 
     s := s
     t := t
     hp := hp
-    hp_dvd := hp_dvd
     hpmax := hpmax
-    hl := rfl
     hs := rfl
     ht := rfl
     hst := hst
     hco := hco
     hs1 := hs1
-    ht_pos := ht_pos
     ht_lt := ht_lt
   }
 

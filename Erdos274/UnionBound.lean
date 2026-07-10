@@ -90,8 +90,8 @@ private theorem sum_totient_le_ncard_iUnion_aux :
         simp [hHj, Nat.divisors_one, exists_const]
       rw [hD, Finset.sum_singleton, Nat.totient_one]
       have hne : (⋃ j, g j • ((H j : Subgroup G) : Set G)).Nonempty :=
-        ⟨g (Classical.arbitrary κ), Set.mem_iUnion.mpr
-          ⟨_, ⟨1, (H _).one_mem, mul_one _⟩⟩⟩
+        let ⟨j⟩ := ‹Nonempty κ›
+        ⟨g j, Set.mem_iUnion.mpr ⟨j, ⟨1, (H j).one_mem, mul_one _⟩⟩⟩
       exact (Set.ncard_pos (Set.toFinite _)).mpr hne
     -- Main step: split off the largest prime.
     let split := exists_largestPrimeSplit hn1
