@@ -17,6 +17,7 @@ module
 
 public import Erdos274.ExactCovering
 public import Erdos274.UnionBound
+import Mathlib.Data.Set.Card.Arithmetic
 
 @[expose] public section
 
@@ -55,6 +56,29 @@ open scoped Pointwise
 universe u v
 
 section Helpers
+
+/-- Prime factors of a divisor of the largest-prime complement are strictly
+smaller than the largest prime. -/
+private lemma primeFactors_dvd_complement_le_pred {n p t m : ℕ} (hn0 : n ≠ 0)
+    (hp : p.Prime) (hpmax : ∀ q ∈ n.primeFactors, q ≤ p)
+    (ht : t = ordCompl[p] n) (hm_dvd : m ∣ t) :
+    ∀ q ∈ m.primeFactors, q ≤ p - 1 := by
+  intro q hq
+  have hqp : q.Prime := Nat.prime_of_mem_primeFactors hq
+  obtain ⟨-, hq_dvd, -⟩ := Nat.mem_primeFactors.mp hq
+  have hqt : q ∣ t := hq_dvd.trans hm_dvd
+  have htn : t ∣ n := by
+    rw [ht]
+    exact Nat.ordCompl_dvd n p
+  have hdvd_n : q ∣ n := dvd_trans hqt htn
+  have hqn : q ∈ n.primeFactors := Nat.mem_primeFactors.mpr
+    ⟨hqp, hdvd_n, hn0⟩
+  have hqne : q ≠ p := by
+    rintro rfl
+    rw [ht] at hqt
+    exact Nat.not_dvd_ordCompl hp hn0 hqt
+  have := hpmax q hqn
+  omega
 
 variable {G : Type*} [CommGroup G] [Finite G]
 
@@ -97,29 +121,17 @@ private theorem hs_comm_aux :
       exact Set.disjoint_left.mp
         (C.disjoint (Set.mem_univ i₀) (Set.mem_univ j₀) hij₀) h1 h2
     -- Split off the largest prime factor.
+    let split := exists_largestPrimeSplit hn2
+    let p := split.p
+    let l := split.l
+    let s := split.s
+    let t := split.t
     have hn0 : n ≠ 0 := by omega
-    have hpne : n.primeFactors.Nonempty :=
-      Nat.nonempty_primeFactors.mpr (by omega)
-    set p := n.primeFactors.max' hpne with hp_def
-    have hp : p.Prime :=
-      Nat.prime_of_mem_primeFactors (n.primeFactors.max'_mem hpne)
-    have hp_dvd : p ∣ n :=
-      Nat.dvd_of_mem_primeFactors (n.primeFactors.max'_mem hpne)
-    have hpmax : ∀ q ∈ n.primeFactors, q ≤ p := fun q hq ↦
-      n.primeFactors.le_max' q hq
-    set l := n.factorization p with hl_def
-    set s := p ^ l with hs_def
-    set t := ordCompl[p] n with ht_def
-    have hst : s * t = n := Nat.ordProj_mul_ordCompl_eq_self n p
-    have hco : s.Coprime t :=
-      Nat.Coprime.pow_left _ (Nat.coprime_ordCompl hp hn0)
-    have hs1 : 1 < s :=
-      Nat.one_lt_pow (hp.factorization_pos_of_dvd hn0 hp_dvd).ne' hp.one_lt
-    have ht_pos : 0 < t := Nat.ordCompl_pos p hn0
-    have ht_lt : t < n := by
-      rw [← hst]
-      calc t = 1 * t := (one_mul t).symm
-        _ < s * t := Nat.mul_lt_mul_of_lt_of_le hs1 le_rfl ht_pos
+    have hp : p.Prime := split.hp
+    have hpmax : ∀ q ∈ n.primeFactors, q ≤ p := split.hpmax
+    have hst : s * t = n := split.hst
+    have hco : s.Coprime t := split.hco
+    have ht_lt : t < n := split.ht_lt
     set P := (powMonoidHom s : G →* G).ker with hP_def
     have hcardP : Nat.card P = s := card_ker_powMonoidHom (hn ▸ hst) hco
     haveI : Fintype (G ⧸ P) := Fintype.ofFinite _
@@ -134,6 +146,7 @@ private theorem hs_comm_aux :
     have h𝔞_dvd : ∀ j, 𝔞 j ∣ p ^ l := fun j ↦ by
       have h := Subgroup.card_dvd_of_le
         (inf_le_right : C.parts j ⊓ P ≤ P)
+      rw [← split.hs]
       rwa [hcardP] at h
     choose a ha_le ha_eq using fun j ↦ (Nat.dvd_prime_pow hp).mp (h𝔞_dvd j)
     have hm_dvd : ∀ j, m j ∣ t := fun j ↦ by
@@ -141,20 +154,8 @@ private theorem hs_comm_aux :
         ((C.parts j).map (QuotientGroup.mk' P))
       rwa [hcardGP] at h
     have hm_pos : ∀ j, 0 < m j := fun _ ↦ Nat.card_pos
-    have hm_fac : ∀ j, ∀ q ∈ (m j).primeFactors, q ≤ p - 1 := by
-      intro j q hq
-      have hqp : q.Prime := Nat.prime_of_mem_primeFactors hq
-      obtain ⟨-, hq_dvd, -⟩ := Nat.mem_primeFactors.mp hq
-      have hqt : q ∣ t := hq_dvd.trans (hm_dvd j)
-      have htn : t ∣ n := Nat.ordCompl_dvd n p
-      have hdvd_n : q ∣ n := dvd_trans hqt htn
-      have hqn : q ∈ n.primeFactors := Nat.mem_primeFactors.mpr
-        ⟨hqp, hdvd_n, hn0⟩
-      have hqne : q ≠ p := by
-        rintro rfl
-        exact Nat.not_dvd_ordCompl hp hn0 hqt
-      have := hpmax q hqn
-      omega
+    have hm_fac : ∀ j, ∀ q ∈ (m j).primeFactors, q ≤ p - 1 := fun j ↦
+      primeFactors_dvd_complement_le_pred hn0 hp hpmax split.ht (hm_dvd j)
     -- "Full" parts contain `P`.
     have hfull_iff : ∀ j, P ≤ C.parts j ↔ 𝔞 j = s := by
       intro j
@@ -195,7 +196,7 @@ private theorem hs_comm_aux :
         rcases Nat.lt_or_ge (a j) l with h | h
         · exact h
         · exact absurd ((hfull_iff j).mpr
-            (by rw [ha_eq j, le_antisymm (ha_le j) h])) hnfull
+            (by rw [ha_eq j, le_antisymm (ha_le j) h, ← split.hs])) hnfull
       set U₁ : Set G := ⋃ j : {j // j ∈ 𝒯},
         C.reps j • ((C.parts (j : ι) : Subgroup G) : Set G) with hU₁_def
       -- `U₁` is a union of whole `P`-fibers.
@@ -285,6 +286,7 @@ private theorem hs_comm_aux :
           obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hc
           exact Finset.mem_range.mpr (ha_lt j (Finset.mem_filter.mp hj).1)
         have hgeom_id : (p - 1) * ∑ c ∈ Finset.range l, p ^ c = s - 1 := by
+          rw [show s = p ^ l from split.hs]
           have h := geom_sum_mul_add (p - 1) l
           rw [Nat.sub_add_cancel (show 1 ≤ p from hp.pos), mul_comm] at h
           omega
@@ -327,6 +329,7 @@ private theorem hs_comm_aux :
       have hfinal : s * Φ ≤ (s - 1) * Φ :=
         Nat.le_of_mul_le_mul_left hchain hp1
       have : s ≤ s - 1 := Nat.le_of_mul_le_mul_right hfinal (by omega)
+      have hs_pos : 0 < s := by have := split.hs1; omega
       omega
 
 /-- **Herzog–Schönheim for finite abelian groups**, cardinality form: in a

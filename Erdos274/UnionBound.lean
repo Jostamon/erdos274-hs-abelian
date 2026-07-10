@@ -94,26 +94,16 @@ private theorem sum_totient_le_ncard_iUnion_aux :
           ⟨_, ⟨1, (H _).one_mem, mul_one _⟩⟩⟩
       exact (Set.ncard_pos (Set.toFinite _)).mpr hne
     -- Main step: split off the largest prime.
+    let split := exists_largestPrimeSplit hn1
+    let p := split.p
+    let l := split.l
+    let s := split.s
+    let t := split.t
     have hn0 : n ≠ 0 := by omega
-    have hpne : n.primeFactors.Nonempty :=
-      Nat.nonempty_primeFactors.mpr (by omega)
-    set p := n.primeFactors.max' hpne with hp_def
-    have hp : p.Prime :=
-      Nat.prime_of_mem_primeFactors (n.primeFactors.max'_mem hpne)
-    have hp_dvd : p ∣ n :=
-      Nat.dvd_of_mem_primeFactors (n.primeFactors.max'_mem hpne)
-    set s := p ^ n.factorization p with hs_def
-    set t := ordCompl[p] n with ht_def
-    have hst : s * t = n := Nat.ordProj_mul_ordCompl_eq_self n p
-    have hco : s.Coprime t :=
-      Nat.Coprime.pow_left _ (Nat.coprime_ordCompl hp hn0)
-    have hs1 : 1 < s :=
-      Nat.one_lt_pow (hp.factorization_pos_of_dvd hn0 hp_dvd).ne' hp.one_lt
-    have ht_pos : 0 < t := Nat.ordCompl_pos p hn0
-    have ht_lt : t < n := by
-      rw [← hst]
-      calc t = 1 * t := (one_mul t).symm
-        _ < s * t := Nat.mul_lt_mul_of_lt_of_le hs1 le_rfl ht_pos
+    have hp : p.Prime := split.hp
+    have hst : s * t = n := split.hst
+    have hco : s.Coprime t := split.hco
+    have ht_lt : t < n := split.ht_lt
     set P := (powMonoidHom s : G →* G).ker with hP_def
     set Q := (powMonoidHom t : G →* G).ker with hQ_def
     have hcardP : Nat.card P = s := card_ker_powMonoidHom (hn ▸ hst) hco
@@ -136,8 +126,9 @@ private theorem sum_totient_le_ncard_iUnion_aux :
     have hm_pos : ∀ j, 0 < m j := fun _ ↦ Nat.card_pos
     have hmp : ∀ j, ¬ p ∣ m j := fun j hdvd ↦
       Nat.not_dvd_ordCompl hp hn0 (hdvd.trans (hm_dvd j))
-    have h𝔞_dvd : ∀ j, 𝔞 j ∣ p ^ n.factorization p := fun j ↦ by
+    have h𝔞_dvd : ∀ j, 𝔞 j ∣ p ^ l := fun j ↦ by
       have h1 := Subgroup.card_subgroup_dvd_card ((H j).map (QuotientGroup.mk' Q))
+      rw [← split.hs]
       rwa [hcardGQ] at h1
     choose a ha_le ha_eq using fun j ↦ (Nat.dvd_prime_pow hp).mp (h𝔞_dvd j)
     -- Rewrite the divisor sum via `|H j| = m j * p ^ a j` and apply the

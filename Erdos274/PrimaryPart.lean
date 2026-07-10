@@ -16,6 +16,7 @@ limitations under the License.
 module
 
 public import Mathlib.Algebra.Group.Pointwise.Set.Card
+public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Order.BourbakiWitt
 
@@ -47,6 +48,73 @@ for finite nilpotent groups", Canadian Mathematical Bulletin 29 (1986), 329-333.
 namespace Erdos274
 
 open scoped Pointwise
+
+/-- Arithmetic data obtained by splitting `n` at its largest prime factor. -/
+structure LargestPrimeSplit (n : ℕ) where
+  /-- The largest prime factor of `n`. -/
+  p : ℕ
+  /-- The exponent of `p` in `n`. -/
+  l : ℕ
+  /-- The `p`-primary part of `n`. -/
+  s : ℕ
+  /-- The complementary `p`-free part of `n`. -/
+  t : ℕ
+  hp : p.Prime
+  hp_dvd : p ∣ n
+  hpmax : ∀ q ∈ n.primeFactors, q ≤ p
+  hl : l = n.factorization p
+  hs : s = p ^ l
+  ht : t = ordCompl[p] n
+  hst : s * t = n
+  hco : s.Coprime t
+  hs1 : 1 < s
+  ht_pos : 0 < t
+  ht_lt : t < n
+
+/-- Split `n ≥ 2` into its largest-prime primary part and complementary
+part, together with the standard arithmetic facts used by the induction
+proofs. -/
+def exists_largestPrimeSplit {n : ℕ} (hn2 : 2 ≤ n) : LargestPrimeSplit n := by
+  have hn0 : n ≠ 0 := by omega
+  have hpne : n.primeFactors.Nonempty :=
+    Nat.nonempty_primeFactors.mpr (by omega)
+  let p := n.primeFactors.max' hpne
+  have hp : p.Prime :=
+    Nat.prime_of_mem_primeFactors (n.primeFactors.max'_mem hpne)
+  have hp_dvd : p ∣ n :=
+    Nat.dvd_of_mem_primeFactors (n.primeFactors.max'_mem hpne)
+  have hpmax : ∀ q ∈ n.primeFactors, q ≤ p := fun q hq ↦
+    n.primeFactors.le_max' q hq
+  let l := n.factorization p
+  let s := p ^ l
+  let t := ordCompl[p] n
+  have hst : s * t = n := Nat.ordProj_mul_ordCompl_eq_self n p
+  have hco : s.Coprime t :=
+    Nat.Coprime.pow_left _ (Nat.coprime_ordCompl hp hn0)
+  have hs1 : 1 < s :=
+    Nat.one_lt_pow (hp.factorization_pos_of_dvd hn0 hp_dvd).ne' hp.one_lt
+  have ht_pos : 0 < t := Nat.ordCompl_pos p hn0
+  have ht_lt : t < n := by
+    rw [← hst]
+    calc t = 1 * t := (one_mul t).symm
+      _ < s * t := Nat.mul_lt_mul_of_lt_of_le hs1 le_rfl ht_pos
+  exact {
+    p := p
+    l := l
+    s := s
+    t := t
+    hp := hp
+    hp_dvd := hp_dvd
+    hpmax := hpmax
+    hl := rfl
+    hs := rfl
+    ht := rfl
+    hst := hst
+    hco := hco
+    hs1 := hs1
+    ht_pos := ht_pos
+    ht_lt := ht_lt
+  }
 
 variable {G : Type*} [CommGroup G] [Finite G]
 
