@@ -40,8 +40,8 @@ contradict each other.
 
 ## Main result
 
-* `Erdos274.herzog_schonheim_of_commGroup`: the Herzog–Schönheim conjecture
-  for finite abelian groups.
+* `Erdos274.exists_card_parts_eq_of_commGroup`: the cardinality form used by
+  the Formal Conjectures bridge in `Erdos274.Main`.
 
 *Reference:* Berger, Felzenbaum, and Fraenkel, "The Herzog-Schonheim conjecture
 for finite nilpotent groups", Canadian Mathematical Bulletin 29 (1986), 329-333.
@@ -388,20 +388,5 @@ theorem exists_card_parts_eq_of_commGroup {G : Type u} [CommGroup G] [Finite G]
     (C : Group.ExactCovering G ι) :
     ∃ i j, i ≠ j ∧ Nat.card (C.parts i) = Nat.card (C.parts j) :=
   hs_comm_aux (Nat.card G) G rfl ι hι C
-
-/-- **The Herzog–Schönheim conjecture for finite abelian groups**: in a
-partition of a finite abelian group into more than one coset, two of the
-subgroups have the same index. -/
-theorem herzog_schonheim_of_commGroup {G : Type u} [CommGroup G] [Finite G]
-    {ι : Type v} [Fintype ι] (hι : 1 < Fintype.card ι)
-    (C : Group.ExactCovering G ι) :
-    ∃ i j, i ≠ j ∧ (C.parts i).index = (C.parts j).index := by
-  obtain ⟨i, j, hij, hcards⟩ := exists_card_parts_eq_of_commGroup hι C
-  refine ⟨i, j, hij, ?_⟩
-  have hi := Subgroup.card_mul_index (C.parts i)
-  have hj := Subgroup.card_mul_index (C.parts j)
-  rw [hcards] at hi
-  have hpos : 0 < Nat.card (C.parts j) := Nat.card_pos
-  exact Nat.eq_of_mul_eq_mul_left hpos (hi.trans hj.symm)
 
 end Erdos274
